@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Montrö Boğazlar Sözleşmesi - Basın Analizi Word Cloud</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .analysis-container {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .analysis-section {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            min-width: 600px;
+            flex: 1;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        
+        .section-title {
+            font-size: 1.8em;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #FFE4B5;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .wordcloud-container {
+            height: 400px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .word {
+            position: absolute;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .word:hover {
+            transform: scale(1.2);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+        }
+        
+        .insights {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        
+        .insights h3 {
+            color: #FFE4B5;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .insight-item {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #FFE4B5;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+        
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+        }
+        
+        @media (max-width: 768px) {
+            .analysis-container {
+                flex-direction: column;
+            }
+            
+            .analysis-section {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌊 Montrö Boğazlar Sözleşmesi</h1>
+            <p>Türk ve Dünya Basınında İçerik Analizi - Word Cloud Tekniği</p>
+        </div>
+
+        <div class="analysis-container">
+            <!-- Türk Basını Analizi -->
+            <div class="analysis-section">
+                <h2 class="section-title">🇹🇷 Türk Basını Analizi</h2>
+                <div id="turkish-wordcloud" class="wordcloud-container"></div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #FF6B6B;"></div>
+                        <span>Hukuki/Politik Terimler</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #4ECDC4;"></div>
+                        <span>Coğrafi/Stratejik</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #45B7D1;"></div>
+                        <span>Güncel/Siyasi</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dünya Basını Analizi -->
+            <div class="analysis-section">
+                <h2 class="section-title">🌍 Dünya Basını Analizi</h2>
+                <div id="world-wordcloud" class="wordcloud-container"></div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #FF9F43;"></div>
+                        <span>Jeopolitik/Güvenlik</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #6C5CE7;"></div>
+                        <span>Uluslararası Hukuk</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #A29BFE;"></div>
+                        <span>NATO/AB/Askeri</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="insights">
+            <h3>📊 Analiz Sonuçları ve Değerlendirmeler</h3>
+            <div class="insights-grid">
+                <div class="insight-item">
+                    <h4>🇹🇷 Türk Basınında Vurgular</h4>
+                    <p>• <strong>Egemenlik</strong> ve <strong>kontrol</strong> kavramları ön planda</p>
+                    <p>• <strong>Boğazlar</strong> ve <strong>geçiş hakları</strong> sık vurgulanıyor</p>
+                    <p>• <strong>Milli güvenlik</strong> perspektifi ağır basıyor</p>
+                    <p>• <strong>Türkiye'nin stratejik konumu</strong> öne çıkarılıyor</p>
+                </div>
+                
+                <div class="insight-item">
+                    <h4>🌍 Dünya Basınında Vurgular</h4>
+                    <p>• <strong>NATO</strong> ve <strong>jeopolitik</strong> faktörler ön planda</p>
+                    <p>• <strong>Rusya-Ukrayna savaşı</strong> bağlamında ele alınıyor</p>
+                    <p>• <strong>Uluslararası hukuk</strong> ve <strong>sözleşme</strong> vurgusu</p>
+                    <p>• <strong>Karadeniz güvenliği</strong> stratejik öncelik</p>
+                </div>
+                
+                <div class="insight-item">
+                    <h4>🔍 Karşılaştırmalı Analiz</h4>
+                    <p>• Türk basını: <strong>Ulusal perspektif</strong>, egemenlik hakları</p>
+                    <p>• Dünya basını: <strong>Küresel güvenlik</strong>, çok taraflı yaklaşım</p>
+                    <p>• Ortak nokta: <strong>Stratejik önem</strong> ve <strong>deniz ticaret yolları</strong></p>
+                    <p>• Farklılık: <strong>Terminoloji</strong> ve <strong>analiz derinliği</strong></p>
+                </div>
+                
+                <div class="insight-item">
+                    <h4>📈 Güncel Eğilimler</h4>
+                    <p>• 2024-2025'te <strong>Ukrayna krizi</strong> etkisi belirgin</p>
+                    <p>• <strong>Enerji güvenliği</strong> yeni bir boyut kazandı</p>
+                    <p>• <strong>NATO genişlemesi</strong> tartışmalara yeni açılım getirdi</p>
+                    <p>• <strong>Çok kutuplu düzen</strong> sözleşmenin önemini artırdı</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Türk Basını için kelime verisi
+        const turkishWords = [
+            {text: "Montrö", size: 85, color: "#FF6B6B", category: "legal"},
+            {text: "Boğazlar", size: 80, color: "#4ECDC4", category: "geographic"},
+            {text: "Sözleşme", size: 75, color: "#FF6B6B", category: "legal"},
+            {text: "Türkiye", size: 70, color: "#45B7D1", category: "political"},
+            {text: "Egemenlik", size: 65, color: "#FF6B6B", category: "legal"},
+            {text: "Kontrol", size: 60, color: "#FF6B6B", category: "legal"},
+            {text: "Geçiş", size: 58, color: "#4ECDC4", category: "geographic"},
+            {text: "Savaş Gemileri", size: 55, color: "#45B7D1", category: "military"},
+            {text: "Karadeniz", size: 53, color: "#4ECDC4", category: "geographic"},
+            {text: "İstanbul", size: 50, color: "#4ECDC4", category: "geographic"},
+            {text: "Çanakkale", size: 48, color: "#4ECDC4", category: "geographic"},
+            {text: "Marmara", size: 45, color: "#4ECDC4", category: "geographic"},
+            {text: "Güvenlik", size: 43, color: "#45B7D1", category: "political"},
+            {text: "Hakimiyet", size: 40, color: "#FF6B6B", category: "legal"},
+            {text: "Strateji", size: 38, color: "#45B7D1", category: "political"},
+            {text: "Uluslararası", size: 35, color: "#FF6B6B", category: "legal"},
+            {text: "Denizcilik", size: 33, color: "#4ECDC4", category: "maritime"},
+            {text: "Sivil Gemiler", size: 30, color: "#4ECDC4", category: "maritime"},
+            {text: "Barış", size: 28, color: "#45B7D1", category: "political"},
+            {text: "Düzenleme", size: 25, color: "#FF6B6B", category: "legal"}
+        ];
+
+        // Dünya Basını için kelime verisi
+        const worldWords = [
+            {text: "Montreux", size: 85, color: "#6C5CE7", category: "legal"},
+            {text: "Convention", size: 80, color: "#6C5CE7", category: "legal"},
+            {text: "Turkey", size: 75, color: "#FF9F43", category: "geopolitical"},
+            {text: "Straits", size: 70, color: "#A29BFE", category: "geographic"},
+            {text: "NATO", size: 68, color: "#A29BFE", category: "military"},
+            {text: "Russia", size: 65, color: "#FF9F43", category: "geopolitical"},
+            {text: "Ukraine", size: 63, color: "#FF9F43", category: "geopolitical"},
+            {text: "Black Sea", size: 60, color: "#A29BFE", category: "geographic"},
+            {text: "Geopolitics", size: 58, color: "#FF9F43", category: "geopolitical"},
+            {text: "Security", size: 55, color: "#FF9F43", category: "geopolitical"},
+            {text: "Warships", size: 53, color: "#A29BFE", category: "military"},
+            {text: "Control", size: 50, color: "#6C5CE7", category: "legal"},
+            {text: "Passage", size: 48, color: "#A29BFE", category: "maritime"},
+            {text: "Bosphorus", size: 45, color: "#A29BFE", category: "geographic"},
+            {text: "Dardanelles", size: 43, color: "#A29BFE", category: "geographic"},
+            {text: "Maritime", size: 40, color: "#A29BFE", category: "maritime"},
+            {text: "Strategic", size: 38, color: "#FF9F43", category: "geopolitical"},
+            {text: "International", size: 35, color: "#6C5CE7", category: "legal"},
+            {text: "Military", size: 33, color: "#A29BFE", category: "military"},
+            {text: "Regional", size: 30, color: "#FF9F43", category: "geopolitical"},
+            {text: "Stability", size: 28, color: "#FF9F43", category: "geopolitical"},
+            {text: "Treaty", size: 25, color: "#6C5CE7", category: "legal"}
+        ];
+
+        function createWordCloud(containerId, words) {
+            const container = document.getElementById(containerId);
+            const containerRect = container.getBoundingClientRect();
+            const width = containerRect.width;
+            const height = containerRect.height;
+
+            // Kelimeler için rastgele pozisyonlar oluştur
+            words.forEach(word => {
+                const wordElement = document.createElement('div');
+                wordElement.className = 'word';
+                wordElement.textContent = word.text;
+                wordElement.style.fontSize = word.size + 'px';
+                wordElement.style.color = word.color;
+                
+                // Rastgele ama güvenli pozisyon hesaplama
+                const maxX = width - (word.text.length * word.size * 0.6);
+                const maxY = height - word.size;
+                
+                const x = Math.random() * Math.max(maxX, 0);
+                const y = Math.random() * Math.max(maxY, word.size);
+                
+                wordElement.style.left = x + 'px';
+                wordElement.style.top = y + 'px';
+                
+                // Hover efekti için event listener
+                wordElement.addEventListener('mouseenter', function() {
+                    this.style.zIndex = '10';
+                });
+                
+                wordElement.addEventListener('mouseleave', function() {
+                    this.style.zIndex = '1';
+                });
+                
+                container.appendChild(wordElement);
+            });
+        }
+
+        // Word cloud'ları oluştur
+        createWordCloud('turkish-wordcloud', turkishWords);
+        createWordCloud('world-wordcloud', worldWords);
+
+        // Animasyon efektleri
+        function addFloatingAnimation() {
+            const words = document.querySelectorAll('.word');
+            words.forEach((word, index) => {
+                const delay = Math.random() * 5000;
+                const duration = 3000 + Math.random() * 4000;
+                
+                setInterval(() => {
+                    const currentX = parseFloat(word.style.left);
+                    const currentY = parseFloat(word.style.top);
+                    const deltaX = (Math.random() - 0.5) * 20;
+                    const deltaY = (Math.random() - 0.5) * 20;
+                    
+                    const container = word.parentElement;
+                    const maxX = container.offsetWidth - word.offsetWidth;
+                    const maxY = container.offsetHeight - word.offsetHeight;
+                    
+                    const newX = Math.max(0, Math.min(maxX, currentX + deltaX));
+                    const newY = Math.max(0, Math.min(maxY, currentY + deltaY));
+                    
+                    word.style.transition = 'left 2s ease-in-out, top 2s ease-in-out';
+                    word.style.left = newX + 'px';
+                    word.style.top = newY + 'px';
+                }, duration);
+            });
+        }
+
+        // Sayfa yüklendikten sonra animasyonu başlat
+        setTimeout(addFloatingAnimation, 1000);
+    </script>
+</body>
+</html>
